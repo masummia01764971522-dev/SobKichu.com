@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>সবকিছু ডট কম (SobKichu.com) | আপনার প্রয়োজনের সবকিছু এক ঠিকানায়</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #f4f6f9; color: #333; line-height: 1.6; }
+        .top-bar { background: #1e293b; color: #fff; text-align: center; padding: 8px; font-size: 14px; }
+        header { background: #ffffff; padding: 15px 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 22px; font-weight: bold; color: #e11d48; }
+        .logo span { display: block; font-size: 12px; color: #64748b; font-weight: normal; }
+        .cart-btn { background: #e11d48; color: #fff; border: none; padding: 8px 16px; border-radius: 5px; cursor: pointer; font-weight: bold; }
+        .hero { background: linear-gradient(135deg, #e11d48, #be123c); color: #fff; text-align: center; padding: 40px 20px; }
+        .hero h1 { font-size: 26px; margin-bottom: 10px; }
+        .hero p { font-size: 15px; max-width: 600px; margin: 0 auto 20px; }
+        .hero-btns a { display: inline-block; padding: 10px 20px; margin: 5px; border-radius: 5px; text-decoration: none; font-weight: bold; }
+        .btn-white { background: #fff; color: #e11d48; }
+        .btn-wa { background: #25D366; color: #fff; }
+        .products-section { padding: 35px 5%; }
+        .section-title { text-align: center; font-size: 24px; margin-bottom: 20px; color: #1e293b; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 20px; }
+        .product-card { background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.08); display: flex; flex-direction: column; }
+        .product-img { width: 100%; height: 260px; object-fit: cover; background: #e2e8f0; }
+        .product-info { padding: 15px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+        .category-tag { font-size: 12px; color: #e11d48; font-weight: bold; margin-bottom: 5px; }
+        .product-title { font-size: 18px; font-weight: bold; margin-bottom: 8px; color: #1e293b; }
+        .product-desc { font-size: 13px; color: #475569; margin-bottom: 10px; white-space: pre-line; }
+        .size-box { background: #f8fafc; padding: 6px 8px; border-radius: 5px; font-size: 12px; color: #1e293b; margin-bottom: 10px; border: 1px solid #e2e8f0; }
+        .product-price { font-size: 20px; font-weight: bold; color: #16a34a; margin-bottom: 12px; }
+        .add-btn { width: 100%; padding: 10px; background: #1e293b; color: #fff; border: none; border-radius: 5px; cursor: pointer; font-size: 15px; font-weight: bold; }
+        .add-btn:hover { background: #e11d48; }
+        .del-btn { width: 100%; padding: 8px; background: #dc2626; color: #fff; border: none; border-radius: 5px; cursor: pointer; font-size: 13px; margin-top: 8px; }
+
+        /* Modals */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 200; justify-content: center; align-items: center; }
+        .modal-content { background: #fff; width: 92%; max-width: 450px; padding: 20px; border-radius: 8px; max-height: 90vh; overflow-y: auto; }
+        .modal-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 15px; }
+        .close-btn { background: none; border: none; font-size: 18px; cursor: pointer; color: #e11d48; font-weight: bold; }
+        
+        /* Admin Panel Styles */
+        #admin-panel { display: none; background: #fff; margin: 20px 5%; padding: 20px; border-radius: 8px; border: 2px solid #e11d48; }
+        .form-group { margin-bottom: 12px; }
+        .form-group label { display: block; font-size: 14px; font-weight: bold; margin-bottom: 4px; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 5px; font-size: 14px; }
+        .publish-btn { width: 100%; padding: 12px; background: #16a34a; color: #fff; border: none; border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer; }
+        .logout-btn { background: #64748b; color: #fff; border: none; padding: 6px 12px; border-radius: 5px; cursor: pointer; }
+
+        /* Cart Styles */
+        .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1f5f9; font-size: 14px; }
+        .remove-item { color: red; cursor: pointer; font-weight: bold; margin-left: 10px; }
+        .delivery-options { margin: 15px 0; padding: 10px; background: #f8fafc; border-radius: 5px; font-size: 14px; }
+        .bill-summary { margin: 15px 0; font-size: 15px; }
+        .bill-summary p { display: flex; justify-content: space-between; margin-bottom: 5px; }
+        .total-bill { font-weight: bold; font-size: 18px; color: #e11d48; border-top: 1px solid #e2e8f0; padding-top: 8px; }
+        .confirm-wa-btn { width: 100%; padding: 12px; background: #25D366; color: #fff; border: none; border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer; }
+
+        footer { background: #1e293b; color: #cbd5e1; padding: 30px 5%; margin-top: 40px; font-size: 14px; text-align: center; }
+        .admin-trigger { background: #334155; color: #cbd5e1; border: none; padding: 6px 14px; border-radius: 4px; cursor: pointer; margin-top: 15px; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        সারা বাংলাদেশে ক্যাশ অন ডেলিভারি সুবিধা | হটলাইন / WhatsApp: 01332016811
+    </div>
+
+    <header>
+        <div class="logo">
+            সবকিছু ডট কম
+            <span>SobKichu.com • A to Z Store</span>
+        </div>
+        <button class="cart-btn" onclick="toggleModal('cart-modal')">🛒 কার্ট (<span id="cart-count">0</span>)</button>
+    </header>
+
+    <!-- Secret Admin Dashboard (Visible only after Admin Login) -->
+    <section id="admin-panel">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+            <h2 style="color:#e11d48;">🔑 এডমিন ড্যাশবোর্ড - নতুন পণ্য যোগ করুন</h2>
+            <button class="logout-btn" onclick="adminLogout()">লগআউট</button>
+        </div>
+        <div class="form-group">
+            <label>পণ্যের নাম (Product Name):</label>
+            <input type="text" id="p-name" placeholder="যেমন: Stylish Cotton Varsity Jacket">
+        </div>
+        <div class="form-group">
+            <label>ক্যাটাগরি (Category):</label>
+            <input type="text" id="p-cat" placeholder="যেমন: ফ্যাশন ও পোশাক">
+        </div>
+        <div class="form-group">
+            <label>বিক্রয়মূল্য (৳ টাকায়):</label>
+            <input type="number" id="p-price" value="800">
+        </div>
+        <div class="form-group">
+            <label>ছবির লিংক (Image URL):</label>
+            <input type="text" id="p-img" placeholder="ShopBase BD থেকে কপি করা ছবির লিংক পেস্ট করুন">
+        </div>
+        <div class="form-group">
+            <label>সাইজ মেজারমেন্ট (যদি থাকে):</label>
+            <input type="text" id="p-size" placeholder="যেমন: M (Chest-40), L (Chest-42), XL (Chest-44)">
+        </div>
+        <div class="form-group">
+            <label>পণ্যের বিবরণ (Description):</label>
+            <textarea id="p-desc" rows="3" placeholder="পণ্যের বিস্তারিত তথ্য লিখুন..."></textarea>
+        </div>
+        <button class="publish-btn" onclick="addProductToFirebase()">✅ ওয়েবসাইটে পণ্য পাবলিশ করুন</button>
+    </section>
+
+    <section class="hero">
+        <h1>আপনার প্রয়োজনের সবকিছু এখন এক ঠিকানায়!</h1>
+        <p>ফ্যাশন, গ্যাজেট এবং ঘর সাজানোর সামগ্রী অর্ডার করুন ঘরে বসেই। পণ্য হাতে পেয়ে মূল্য পরিশোধের সুবিধা।</p>
+        <div class="hero-btns">
+            <a href="#products" class="btn-white">কেনাকাটা শুরু করুন</a>
+            <a href="https://wa.me/8801332016811" target="_blank" class="btn-wa">সরাসরি মেসেজ দিন</a>
+        </div>
+    </section>
+
+    <section class="products-section" id="products">
+        <h2 class="section-title">আমাদের কালেকশন (A to Z)</h2>
+        <div class="product-grid" id="product-list">
+            <p style="text-align:center; width:100%;">পণ্য লোড হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...</p>
+        </div>
+    </section>
+
+    <!-- Shopping Cart Modal -->
+    <div class="modal" id="cart-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>আপনার শপিং কার্ট</h3>
+                <button class="close-btn" onclick="toggleModal('cart-modal')">✕ বন্ধ করুন</button>
+            </div>
+            <div id="cart-items-list">
+                <p style="text-align:center; color:#64748b;">কার্টে কোনো পণ্য নেই</p>
+            </div>
+            <div class="delivery-options">
+                <strong>ডেলিভারি এলাকা নির্বাচন করুন:</strong><br>
+                <label><input type="radio" name="delivery" value="60" checked onchange="updateBill()"> ঢাকার ভেতরে (৳৬০)</label><br>
+                <label><input type="radio" name="delivery" value="120" onchange="updateBill()"> ঢাকার বাইরে (৳১২০)</label>
+            </div>
+            <div class="bill-summary">
+                <p><span>পণ্যের মূল্য:</span> <span>৳ <span id="sub-total">0</span></span></p>
+                <p><span>ডেলিভারি চার্জ:</span> <span>৳ <span id="delivery-charge">0</span></span></p>
+                <p class="total-bill"><span>সর্বমোট বিল:</span> <span>৳ <span id="total-bill">0</span></span></p>
+            </div>
+            <button class="confirm-wa-btn" onclick="orderOnWhatsApp()">WhatsApp-এ অর্ডার কনফার্ম করুন</button>
+        </div>
+    </div>
+
+    <!-- Admin Login Modal -->
+    <div class="modal" id="login-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>এডমিন লগইন</h3>
+                <button class="close-btn" onclick="toggleModal('login-modal')">✕</button>
+            </div>
+            <div class="form-group">
+                <label>ইমেইল (Email):</label>
+                <input type="email" id="admin-email" placeholder="আপনার Firebase ইমেইল দিন">
+            </div>
+            <div class="form-group">
+                <label>পাসওয়ার্ড (Password):</label>
+                <input type="password" id="admin-pass" placeholder="পাসওয়ার্ড দিন">
+            </div>
+            <button class="publish-btn" onclick="adminLogin()">লগইন করুন</button>
+        </div>
+    </div>
+
+    <footer>
+        <h3>সবকিছু ডট কম (SobKichu.com)</h3>
+        <p>WhatsApp ও হটলাইন: 01332016811 | সারা বাংলাদেশে ক্যাশ অন ডেলিভারি</p>
+        <p style="margin-top:10px; font-size:12px;">© 2026 সবকিছু ডট কম - সর্বস্বত্ব সংরক্ষিত।</p>
+        <button class="admin-trigger" onclick="toggleModal('login-modal')">🔐 Admin Login</button>
+    </footer>
+
+    <!-- Firebase SDKs & App Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, getDocs, deleteDoc, doc, serverTimestamp, query, orderBy } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+        // Your exact Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDC8gaoaXa180eJvSVWhjQkxB4FJAaBeno",
+            authDomain: "sobkichu-aec14.firebaseapp.com",
+            projectId: "sobkichu-aec14",
+            storageBucket: "sobkichu-aec14.firebasestorage.app",
+            messagingSenderId: "612479744719",
+            appId: "1:612479744719:web:042b16ff0998dd9f1b95ba",
+            measurementId: "G-SVDM0TEM3X"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        let isAdmin = false;
+
+        // Monitor Admin Login State
+        onAuthStateChanged(auth, (user) => {
+            if (user) {
+                isAdmin = true;
+                document.getElementById('admin-panel').style.display = 'block';
+                document.getElementById('login-modal').style.display = 'none';
+            } else {
+                isAdmin = false;
+                document.getElementById('admin-panel').style.display = 'none';
+            }
+            loadProducts();
+        });
+
+        // Admin Login Function
+        window.adminLogin = async function() {
+            const email = document.getElementById('admin-email').value;
+            const pass = document.getElementById('admin-pass').value;
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+                alert("স্বাগতম এডমিন! এখন আপনি পণ্য যোগ ও ডিলিট করতে পারবেন।");
+            } catch (error) {
+                alert("ভুল ইমেইল বা পাসওয়ার্ড! আবার চেষ্টা করুন।");
+            }
+        };
+
+        // Admin Logout Function
+        window.adminLogout = async function() {
+            await signOut(auth);
+            alert("লগআউট সফল হয়েছে।");
+        };
+
+        // Add Product to Firebase
+        window.addProductToFirebase = async function() {
+            const name = document.getElementById('p-name').value;
+            const category = document.getElementById('p-cat').value || "সাধারণ পণ্য";
+            const price = Number(document.getElementById('p-price').value);
+            const image = document.getElementById('p-img').value;
+            const size = document.getElementById('p-size').value;
+            const desc = document.getElementById('p-desc').value;
+
+            if (!name || !price || !image) {
+                alert("দয়া করে পণ্যের নাম, দাম এবং ছবির লিংক অবশ্যই দিন!");
+                return;
+            }
+
+            try {
+                await addDoc(collection(db, "products"), {
+                    name, category, price, image, size, desc,
+                    createdAt: serverTimestamp()
+                });
+                alert("পণ্যটি সফলভাবে ওয়েবসাইটে পাবলিশ হয়েছে!");
+                document.getElementById('p-name').value = '';
+                document.getElementById('p-price').value = '800';
+                document.getElementById('p-cat').value = '';
+                document.getElementById('p-img').value = '';
+                document.getElementById('p-size').value = '';
+                document.getElementById('p-desc').value = '';
+                loadProducts();
+            } catch (e) {
+                alert("সমস্যা হয়েছে: " + e.message);
+            }
+        };
+
+        // Delete Product
+        window.deleteProduct = async function(id) {
+            if (confirm("আপনি কি নিশ্চিতভাবে এই পণ্যটি ডিলিট করতে চান?")) {
+                await deleteDoc(doc(db, "products", id));
+                loadProducts();
+            }
+        };
+
+        // টেক্সটের বিশেষ চিহ্ন নিরাপদ করা
+        function esc(value) {
+            return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        }
+
+        const noImage = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="260"><rect width="100%" height="100%" fill="#e2e8f0"/><text x="150" y="135" text-anchor="middle" fill="#64748b" font-size="18">ছবি পাওয়া যায়নি</text></svg>');
+
+        // Load Products from Firebase
+        async function loadProducts() {
+            const grid = document.getElementById('product-list');
+            try {
+                const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
+                const querySnapshot = await getDocs(q);
+                
+                if (querySnapshot.empty) {
+                    grid.innerHTML = '<p style="text-align:center; width:100%; color:#64748b;">এখনো কোনো পণ্য যোগ করা হয়নি। নিচে Admin Login করে প্রথম পণ্যটি যোগ করুন!</p>';
+                    return;
+                }
+
+                grid.innerHTML = '';
+                querySnapshot.forEach((docSnap) => {
+                    const p = docSnap.data();
+                    const id = docSnap.id;
+                    const sizeHtml = p.size ? `<div class="size-box"><strong>Available Sizes:</strong> ${esc(p.size)}</div>` : '';
+                    const adminDelBtn = isAdmin ? `<button class="del-btn" onclick="deleteProduct('${id}')">🗑️ পণ্যটি ডিলিট করুন</button>` : '';
+
+                    grid.innerHTML += `
+                        <div class="product-card">
+                            <img src="${esc(p.image)}" alt="${esc(p.name)}" class="product-img">
+                            <div class="product-info">
+                                <div>
+                                    <div class="category-tag">${esc(p.category)}</div>
+                                    <div class="product-title">${esc(p.name)}</div>
+                                    <div class="product-desc">${esc(p.desc)}</div>
+                                    ${sizeHtml}
+                                </div>
+                                <div>
+                                    <div class="product-price">৳ ${Number(p.price)}</div>
+                                    <button class="add-btn" data-name="${esc(p.name)}" data-price="${Number(p.price)}" onclick="addToCart(this.dataset.name, Number(this.dataset.price))">কার্টে যোগ করুন</button>
+                                    ${adminDelBtn}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                grid.querySelectorAll('.product-img').forEach(img => {
+                    img.onerror = () => { img.onerror = null; img.src = noImage; };
+                    if (img.complete && !img.naturalWidth) img.onerror();
+                });
+            } catch (err) {
+                console.error(err);
+                grid.innerHTML = '<p style="text-align:center; color:red;">ডাটাবেস লোড হতে সমস্যা হচ্ছে। অনুগ্রহ করে একটু পরে আবার চেষ্টা করুন।</p>';
+            }
+        }
+    </script>
+
+    <!-- Cart & UI Script -->
+    <script>
+        let cart = [];
+
+        function toggleModal(id) {
+            const modal = document.getElementById(id);
+            modal.style.display = (modal.style.display === 'flex') ? 'none' : 'flex';
+        }
+
+        function addToCart(name, price) {
+            cart.push({ name, price });
+            updateCartUI();
+            alert(name + " কার্টে যোগ করা হয়েছে!");
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            document.getElementById('cart-count').innerText = cart.length;
+            const list = document.getElementById('cart-items-list');
+            if (cart.length === 0) {
+                list.innerHTML = '<p style="text-align:center; color:#64748b;">কার্টে কোনো পণ্য নেই</p>';
+            } else {
+                list.innerHTML = '';
+                cart.forEach((item, index) => {
+                    list.innerHTML += `
+                        <div class="cart-item">
+                            <span></span>
+                            <span class="remove-item" onclick="removeFromCart(${index})">✕</span>
+                        </div>
+                    `;
+                    list.lastElementChild.firstElementChild.textContent = `${item.name} - ৳${item.price}`;
+                });
+            }
+            updateBill();
+        }
+
+        function updateBill() {
+            let subTotal = cart.reduce((sum, item) => sum + item.price, 0);
+            let deliveryCharge = subTotal > 0 ? parseInt(document.querySelector('input[name="delivery"]:checked').value) : 0;
+            document.getElementById('sub-total').innerText = subTotal;
+            document.getElementById('delivery-charge').innerText = deliveryCharge;
+            document.getElementById('total-bill').innerText = subTotal + deliveryCharge;
+        }
+
+        function orderOnWhatsApp() {
+            if (cart.length === 0) {
+                alert("দয়া করে আগে কার্টে পণ্য যোগ করুন!");
+                return;
+            }
+            let message = "আসসালামু আলাইকুম, আমি SobKichu.com থেকে নিচের পণ্যগুলো অর্ডার করতে চাই:\n\n";
+            cart.forEach((item, i) => {
+                message += `${i + 1}. ${item.name} - ৳${item.price}\n`;
+            });
+            const deliveryArea = document.querySelector('input[name="delivery"]:checked').value === "60" ? "ঢাকার ভেতরে (৳৬০)" : "ঢাকার বাইরে (৳১২০)";
+            const total = document.getElementById('total-bill').innerText;
+            message += `\nডেলিভারি এলাকা: ${deliveryArea}\nসর্বমোট বিল: ৳${total}\n\nআমার নাম, সাইজ ও পূর্ণ ঠিকানা নিচে দিচ্ছি:`;
+            window.open(`https://wa.me/8801332016811?text=${encodeURIComponent(message)}`, '_blank');
+        }
+    </script>
+
+</body>
+</html>
